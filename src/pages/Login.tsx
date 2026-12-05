@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck, Video } from 'lucide-react';
 import { Logo, Spinner, ErrorNotice } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { errorMessage } from '../lib/api';
 import { loginReturn } from '../lib/scheduling';
 export default function Login() {
-    const { user, login } = useAuth();
-    const navigate = useNavigate();
+    const { user, login, authError } = useAuth();
     const [search] = useSearchParams();
     const destination = loginReturn(search.get('returnTo'));
     const [busy, setBusy] = useState(false);
@@ -19,7 +18,6 @@ export default function Login() {
         setError('');
         try {
             await login();
-            navigate(destination);
         }
         catch (e) {
             setError(errorMessage(e));
@@ -51,8 +49,8 @@ export default function Login() {
                 </span>
                 <h2>Your next conversation awaits.</h2>
                 <p>Welcome to Join Meeting. Sign in to create a room and bring your people together.</p>
-                {error && <ErrorNotice>
-                    {error}
+                {(error || authError) && <ErrorNotice>
+                    {error || authError}
                 </ErrorNotice>}
                 <button className="button google-button" onClick={signIn} disabled={busy}>
                     {busy ? <Spinner /> : <span className="google-g">G</span>}
