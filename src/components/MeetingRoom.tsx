@@ -19,6 +19,10 @@ export default function MeetingRoom({ meeting, code, error, onLeave }: {
     const participants = useParticipants();
     const toast = useToast();
     const tracks = useTracks([{ source: Track.Source.Camera, withPlaceholder: true }, { source: Track.Source.ScreenShare, withPlaceholder: false }], { onlySubscribed: false });
+    const screenShares = tracks.filter(track => track.source === Track.Source.ScreenShare);
+    const cameras = tracks.filter(track => track.source === Track.Source.Camera);
+    const mainShare = screenShares.find(track => track.participant.isLocal) ?? screenShares[0];
+    const stripTracks = mainShare ? [...screenShares.filter(track => track !== mainShare), ...cameras] : cameras;
     const [panel, setPanel] = useState<'people' | 'chat' | null>(null);
     const chat = useInCallChat(panel === 'chat');
     const chatButton = useRef<HTMLButtonElement>(null);
@@ -111,9 +115,16 @@ export default function MeetingRoom({ meeting, code, error, onLeave }: {
         {pending > 0 && panel !== 'people' && <button className="admission-banner" onClick={() => setPanel('people')}>{pending} {pending === 1 ? 'person is' : 'people are'} waiting. Review requests <ArrowIcon /></button>}
         <div className="room-body">
             <div className="video-stage">
-                <GridLayout tracks={tracks} className="video-grid">
+                {mainShare ? <div className="stage-spotlight">
+                    <div className="stage-main">
+                        <ParticipantTile trackRef={mainShare}/>
+                    </div>
+                    <div className="stage-strip" aria-label="Participants">
+                        {stripTracks.map((track, index) => <ParticipantTile key={`${track.participant.identity}-${track.source}-${index}`} trackRef={track}/>)}
+                    </div>
+                </div> : <GridLayout tracks={tracks} className="video-grid">
                     <ParticipantTile />
-                </GridLayout>
+                </GridLayout>}
                 <RoomAudioRenderer />
                 <StartAudio label="Enable meeting audio"/>
             </div>
