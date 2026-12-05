@@ -179,21 +179,21 @@ export default function MeetingRoom({ meeting, code, error, onLeave }: {
             </div>
             <div className="primary-controls">
                 <div className="device-control">
-                    <TrackToggle source={Track.Source.Microphone} showIcon>
+                    <TrackToggle source={Track.Source.Microphone} showIcon aria-label="Microphone">
                         <span>Mic</span>
                     </TrackToggle>
-                    <MediaDeviceMenu kind="audioinput"/>
+                    <MediaDeviceMenu kind="audioinput" aria-label="Choose microphone"/>
                 </div>
                 <div className="device-control">
-                    <TrackToggle source={Track.Source.Camera} showIcon>
+                    <TrackToggle source={Track.Source.Camera} showIcon aria-label="Camera">
                         <span>Camera</span>
                     </TrackToggle>
-                    <MediaDeviceMenu kind="videoinput"/>
+                    <MediaDeviceMenu kind="videoinput" aria-label="Choose camera"/>
                 </div>
-                <TrackToggle source={Track.Source.ScreenShare} showIcon>
+                <TrackToggle source={Track.Source.ScreenShare} showIcon aria-label="Share screen">
                     <span>Share screen</span>
                 </TrackToggle>
-                <button className={`room-button ${panel === 'people' ? 'selected' : ''}`} aria-pressed={panel === 'people'} onClick={() => setPanel(panel === 'people' ? null : 'people')}>
+                <button className={`room-button ${panel === 'people' ? 'selected' : ''}`} aria-label={`People${pending ? `, ${pending} waiting` : ''}`} aria-pressed={panel === 'people'} onClick={() => setPanel(panel === 'people' ? null : 'people')}>
                     <Users size={20}/>
                     <span>People{pending ? ` (${pending})` : ''}</span>
                 </button>
@@ -204,8 +204,8 @@ export default function MeetingRoom({ meeting, code, error, onLeave }: {
                 </button>
             </div>
             <div className="leave-controls">
-                {meeting.is_host && <button className="end-button" onClick={() => setEnd(true)} disabled={busy}>End for all</button>}
-                <button className="leave-button" onClick={leave} disabled={busy}>
+                {meeting.is_host && <button className="end-button" onClick={() => setEnd(true)} disabled={busy} aria-label="End meeting for everyone"><span className="end-long">End for all</span><span className="end-short">End</span></button>}
+                <button className="leave-button" onClick={leave} disabled={busy} aria-label="Leave meeting">
                     <Phone size={19}/>
                     <span>Leave</span>
                 </button>
