@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { GridLayout, ParticipantTile, RoomAudioRenderer, StartAudio, TrackToggle, MediaDeviceMenu, useConnectionState, useParticipants, useRoomContext, useTracks } from '@livekit/components-react';
-import { ConnectionState, Track } from 'livekit-client';
+import { GridLayout, ParticipantTile, RoomAudioRenderer, StartAudio, TrackToggle, MediaDeviceMenu, useConnectionState, useIsSpeaking, useParticipants, useRoomContext, useTrackRefContext, useTracks } from '@livekit/components-react';
+import { ConnectionState, Track, type Participant } from 'livekit-client';
 import { useQuery } from '@tanstack/react-query';
 import { Video, MonitorUp, Users, MessageSquare, Copy, Info, Phone, LockKeyhole, X, Check, Ban, LogOut } from 'lucide-react';
 import { api, csrf, errorMessage, type Admission, type Meeting, type Member } from '../lib/api';
@@ -117,13 +117,19 @@ export default function MeetingRoom({ meeting, code, error, onLeave }: {
             <div className="video-stage">
                 {mainShare ? <div className="stage-spotlight">
                     <div className="stage-main">
-                        <ParticipantTile trackRef={mainShare}/>
+                        <div className="tile-wrap">
+                            <ParticipantTile trackRef={mainShare}/>
+                            <SpeakingBadge participant={mainShare.participant}/>
+                        </div>
                     </div>
                     <div className="stage-strip" aria-label="Participants">
-                        {stripTracks.map((track, index) => <ParticipantTile key={`${track.participant.identity}-${track.source}-${index}`} trackRef={track}/>)}
+                        {stripTracks.map((track, index) => <div className="tile-wrap" key={`${track.participant.identity}-${track.source}-${index}`}>
+                            <ParticipantTile trackRef={track}/>
+                            <SpeakingBadge participant={track.participant}/>
+                        </div>)}
                     </div>
                 </div> : <GridLayout tracks={tracks} className="video-grid">
-                    <ParticipantTile />
+                    <SpeakingTile />
                 </GridLayout>}
                 <RoomAudioRenderer />
                 <StartAudio label="Enable meeting audio"/>
@@ -171,6 +177,7 @@ export default function MeetingRoom({ meeting, code, error, onLeave }: {
                             {p.name || p.identity}
                             {p.isLocal ? ' (you)' : ''}
                         </span>
+                        <SpeakingBadge participant={p}/>
                         {meeting.is_host && !p.isLocal && <button className="icon-button" aria-label={`Remove ${p.name}`} disabled={busy} onClick={() => {
                             const member = host.data?.participants.find(m => m.identity === p.identity);
                             if (member)
@@ -276,3 +283,22 @@ export default function MeetingRoom({ meeting, code, error, onLeave }: {
     </>;
 }
 function ArrowIcon() { return <MonitorUp size={15}/>; }
+function SpeakingBadge({ participant }: {
+    participant: Participant;
+}) {
+    const speaking = useIsSpeaking(participant);
+    if (!speaking)
+        return null;
+    return <span className="speaking-badge" aria-hidden="true">
+        <span/>
+        <span/>
+        <span/>
+    </span>;
+}
+function SpeakingTile() {
+    const trackRef = useTrackRefContext();
+    return <div className="tile-wrap">
+        <ParticipantTile/>
+        <SpeakingBadge participant={trackRef.participant}/>
+    </div>;
+}
