@@ -899,6 +899,34 @@ html {
   font-size:13px;
   color:#64748b
 }
+.login-form {
+  margin-top:26px
+}
+.login-field label {
+  display:block;
+  font-size:12px;
+  font-weight:600;
+  color:#334155;
+  margin:15px 0 8px
+}
+.login-field input {
+  display:block;
+  width:100%;
+  padding:13px 15px;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  color:#0f172a;
+  background:#fff
+}
+.login-form .login-submit {
+  width:100%;
+  margin:22px 0 4px
+}
+.login-switch {
+  display:block;
+  margin:16px auto 0;
+  font-size:11px
+}
 .google-button {
   width:100%;
   margin:30px 0 20px;

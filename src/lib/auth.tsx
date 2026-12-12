@@ -1,27 +1,17 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { initializeApp } from 'firebase/app';
-import { getAuth, getRedirectResult, GoogleAuthProvider, signInWithRedirect, signOut, setPersistence, browserSessionPersistence } from 'firebase/auth';
-import { api, csrf, errorMessage, type User } from './api';
+import { api, csrf, type User } from './api';
 const AuthContext = createContext<{
     user: User | null;
     loading: boolean;
-    authError: string;
-    login: () => Promise<void>;
+    login: (email: string, password: string) => Promise<void>;
+    register: (username: string, email: string, password: string) => Promise<void>;
     logout: () => Promise<void>;
-}>({ user: null, loading: true, authError: '', login: async () => { }, logout: async () => { } });
-let redirectResultChecked = false;
-function firebaseAuth() {
-    const e = import.meta.env;
-    if (!e.VITE_FIREBASE_API_KEY || !e.VITE_FIREBASE_AUTH_DOMAIN || !e.VITE_FIREBASE_PROJECT_ID || !e.VITE_FIREBASE_APP_ID)
-        throw new Error('Google sign-in is not configured. Ask the administrator to configure Firebase.');
-    return getAuth(initializeApp({ apiKey: e.VITE_FIREBASE_API_KEY, authDomain: e.VITE_FIREBASE_AUTH_DOMAIN, projectId: e.VITE_FIREBASE_PROJECT_ID, appId: e.VITE_FIREBASE_APP_ID }));
-}
+}>({ user: null, loading: true, login: async () => { }, register: async () => { }, logout: async () => { } });
 export function AuthProvider({ children }: {
     children: ReactNode;
 }) {
     const client = useQueryClient();
-    const [authError, setAuthError] = useState('');
     useEffect(() => {
         const interceptor = api.interceptors.response.use(response => response, error => {
             if (error.response?.status === 401) {
@@ -49,47 +39,18 @@ export function AuthProvider({ children }: {
                 throw e;
             }
         }, retry: false, staleTime: 60000 });
-    useEffect(() => {
-        if (redirectResultChecked)
-            return;
-        redirectResultChecked = true;
-        const auth = (() => {
-            try {
-                return firebaseAuth();
-            }
-            catch {
-                return null;
-            }
-        })();
-        if (!auth)
-            return;
-        void (async () => {
-            try {
-                const result = await getRedirectResult(auth);
-                if (!result?.user)
-                    return;
-                try {
-                    await csrf();
-                    const { data } = await api.post<{
-                        user: User;
-                    }>('/api/v1/auth/firebase', { id_token: await result.user.getIdToken() });
-                    client.setQueryData(['session'], data.user);
-                    setAuthError('');
-                }
-                finally {
-                    await signOut(auth);
-                }
-            }
-            catch (e) {
-                setAuthError(errorMessage(e));
-            }
-        })();
-    }, [client]);
-    async function login() {
-        setAuthError('');
-        const auth = firebaseAuth();
-        await setPersistence(auth, browserSessionPersistence);
-        await signInWithRedirect(auth, new GoogleAuthProvider());
+    async function authenticate(path: string, payload: Record<string, string>) {
+        await csrf();
+        const { data } = await api.post<{
+            user: User;
+        }>(path, payload);
+        client.setQueryData(['session'], data.user);
+    }
+    async function login(email: string, password: string) {
+        await authenticate('/api/v1/auth/login', { email, password });
+    }
+    async function register(username: string, email: string, password: string) {
+        await authenticate('/api/v1/auth/register', { username, email, password });
     }
     async function logout() {
         await csrf();
@@ -107,7 +68,7 @@ export function AuthProvider({ children }: {
         client.removeQueries({ predicate: query => query.queryKey[0] !== 'session' });
         client.setQueryData(['session'], null);
     }
-    return <AuthContext.Provider value={{ user: session.data ?? null, loading: session.isPending, authError, login, logout }}>
+    return <AuthContext.Provider value={{ user: session.data ?? null, loading: session.isPending, login, register, logout }}>
         {children}
     </AuthContext.Provider>;
 }

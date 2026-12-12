@@ -2,13 +2,17 @@ import axios from 'axios';
 export const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '', withCredentials: true, withXSRFToken: true, headers: { Accept: 'application/json' }, timeout: 15000 });
 export async function csrf() { await api.get('/sanctum/csrf-cookie'); }
 export function errorMessage(error: unknown): string {
-    if (axios.isAxiosError(error))
-        return error.response?.data?.message || (error.response?.status === 419 ? 'Your session expired. Refresh and try again.' : 'Cannot reach Join Meeting. Check your connection and try again.');
+    if (axios.isAxiosError(error)) {
+        const data = error.response?.data as { message?: string; errors?: Record<string, string[]> } | undefined;
+        const firstValidationError = data?.errors && Object.values(data.errors)[0]?.[0];
+        return firstValidationError || data?.message || (error.response?.status === 419 ? 'Your session expired. Refresh and try again.' : 'Cannot reach Join Meeting. Check your connection and try again.');
+    }
     return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
 }
 export type User = {
     id: number;
     name: string;
+    username?: string | null;
     email: string;
     avatar: string | null;
 };

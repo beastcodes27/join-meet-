@@ -140,7 +140,7 @@ export default function Landing() {
                     <span className="eyebrow">FROM HELLO TO HERE WE GO</span>
                     <h2>Meet in three simple steps.</h2>
                     <div className="steps">
-                        {[{ title: 'Make it yours', text: 'Sign in with Google and start a meeting. Your room is ready when you are.' }, { title: 'Send an invitation', text: 'Copy your meeting link and share it with the people you want to bring together.' }, { title: 'Let the conversation happen', text: 'Check your camera and mic, admit your guests, and make something happen.' }].map((s, i) => <article key={s.title}>
+                        {[{ title: 'Make it yours', text: 'Create your account and start a meeting. Your room is ready when you are.' }, { title: 'Send an invitation', text: 'Copy your meeting link and share it with the people you want to bring together.' }, { title: 'Let the conversation happen', text: 'Check your camera and mic, admit your guests, and make something happen.' }].map((s, i) => <article key={s.title}>
                             <span className="step-number">0{i + 1}</span>
                             <h3>
                                 {s.title}

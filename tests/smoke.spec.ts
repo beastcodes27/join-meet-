@@ -7,7 +7,8 @@ test('landing navigation and meeting code validation', async ({ page }) => {
     await expect(page.getByRole('alert')).toContainText('valid meeting link');
     await page.getByRole('link', { name: 'Start a meeting', exact: true }).click();
     await expect(page).toHaveURL(/login/);
-    await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
+    await expect(page.getByLabel('Email')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
 });
 test('invalid meeting links show an actionable error', async ({ page }) => {
     await page.goto('/m/not-a-meeting');
