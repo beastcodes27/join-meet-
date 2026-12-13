@@ -8,6 +8,8 @@ import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Legal from './pages/Legal';
+import Admin from './pages/Admin';
+import AdminMeeting from './pages/AdminMeeting';
 import './styles.css';
 const MeetingPage = lazy(() => import('./pages/MeetingPage'));
 const client = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } } });
@@ -22,6 +24,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode>
                                 <Route path="/" element={<Landing />}/>
                                 <Route path="/login" element={<Login />}/>
                                 <Route path="/dashboard" element={<Dashboard />}/>
+                                <Route path="/admin" element={<Admin />}/>
+                                <Route path="/admin/meetings/:code" element={<AdminMeeting />}/>
                                 <Route path="/m/:code" element={<MeetingPage />}/>
                                 <Route path="/privacy" element={<Legal />}/>
                                 <Route path="/terms" element={<Legal />}/>
