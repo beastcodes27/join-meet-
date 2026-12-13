@@ -42,8 +42,12 @@ export default function MeetingPage() {
         }
         setError('');
         setChoices(values);
-        if (metadata.data?.is_host) {
+        if (metadata.data?.is_host || metadata.data?.access_mode === 'open' || (metadata.data?.access_mode === 'signed_in' && user)) {
             join.mutate(values);
+            return;
+        }
+        if (metadata.data?.access_mode === 'signed_in' && !user) {
+            setError('This meeting is limited to signed-in accounts. Sign in to join.');
             return;
         }
         try {
@@ -99,7 +103,7 @@ export default function MeetingPage() {
             </div>
             <div className="prejoin-card">
                 <div className="prejoin-preview" data-lk-theme="default">
-                    {!waiting && !join.isPending ? <PreJoin defaults={{ username: user?.name ?? '', audioEnabled: false, videoEnabled: false }} persistUserChoices={false} onSubmit={request} onError={mediaError} onValidate={values => !!values.username.trim() && values.username.trim().length <= 80} joinLabel={meeting.is_host ? 'Enter meeting' : 'Ask to join'} userLabel="Your display name"/> : <div className="waiting-state">
+                    {!waiting && !join.isPending ? <PreJoin defaults={{ username: user?.name ?? '', audioEnabled: false, videoEnabled: false }} persistUserChoices={false} onSubmit={request} onError={mediaError} onValidate={values => !!values.username.trim() && values.username.trim().length <= 80} joinLabel={meeting.is_host ? 'Enter meeting' : meeting.access_mode === 'open' ? 'Join meeting' : meeting.access_mode === 'signed_in' && !user ? 'Sign in to join' : 'Ask to join'} userLabel="Your display name"/> : <div className="waiting-state">
                         <Clock3 size={44}/>
                         <h2>
                             {join.isPending ? 'Connecting you…' : admission.data?.status === 'approved' ? 'You’re welcome to join.' : admission.data?.status === 'rejected' ? 'Your request was declined.' : 'Your host will be with you soon.'}
@@ -129,7 +133,7 @@ export default function MeetingPage() {
                     <div className="prejoin-detail">
                         <span>Meeting access</span>
                         <b>
-                            {meeting.locked ? 'Locked by host' : 'Host approval required'}
+                            {meeting.locked ? 'Locked by host' : meeting.access_mode === 'open' ? 'Anyone with the link' : meeting.access_mode === 'signed_in' ? 'Signed-in accounts only' : 'Host approval required'}
                         </b>
                     </div>
                     <div className="prejoin-detail">
@@ -141,6 +145,7 @@ export default function MeetingPage() {
                         <b>No recording in this MVP</b>
                     </div>
                     <small>Your camera and microphone start off. Enable them in the preview when you’re ready.</small>
+                    {meeting.access_mode === 'signed_in' && !user && <Link className="button secondary small prejoin-signin" to={`/login?returnTo=${encodeURIComponent('/m/' + code)}`}>Sign in to join this meeting</Link>}
                 </aside>
             </div>
             {error && <ErrorNotice>

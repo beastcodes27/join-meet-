@@ -16,6 +16,7 @@ export default function Dashboard() {
     const [create, setCreate] = useState(false);
     const [schedule, setSchedule] = useState(false);
     const [title, setTitle] = useState('');
+    const [access, setAccess] = useState<Meeting['access_mode']>('approval');
     const [error, setError] = useState('');
     const meetings = useQuery({ queryKey: ['meetings', user?.id], queryFn: async () => (await api.get<{
             meetings: Meeting[];
@@ -24,7 +25,7 @@ export default function Dashboard() {
             await csrf();
             return (await api.post<{
                 meeting: Meeting;
-            }>('/api/v1/meetings', { title: title.trim() || 'A new conversation' })).data.meeting;
+            }>('/api/v1/meetings', { title: title.trim() || 'A new conversation', access_mode: access })).data.meeting;
         }, onSuccess: m => navigate(`/m/${m.meeting_code}`), onError: e => setError(errorMessage(e)) });
     const recent = meetings.data?.filter(meeting => meeting.status !== 'scheduled');
     if (loading)
@@ -166,6 +167,12 @@ export default function Dashboard() {
                 <p>Give your meeting a name. You can share its link as soon as it’s created.</p>
                 <label htmlFor="meeting-title">Meeting name</label>
                 <input id="meeting-title" autoFocus maxLength={120} value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Monday team catch-up" required/>
+                <label htmlFor="meeting-access">Who can join?</label>
+                <select id="meeting-access" value={access} onChange={e => setAccess(e.target.value as Meeting['access_mode'])}>
+                    <option value="open">Anyone with the link joins directly</option>
+                    <option value="approval">Guests ask, then I approve</option>
+                    <option value="signed_in">Signed-in accounts only</option>
+                </select>
                 {error && <ErrorNotice>
                     {error}
                 </ErrorNotice>}
