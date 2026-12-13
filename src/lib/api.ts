@@ -15,6 +15,7 @@ export type User = {
     username?: string | null;
     email: string;
     avatar: string | null;
+    is_admin?: boolean;
 };
 export type Meeting = {
     uuid: string;
@@ -22,6 +23,7 @@ export type Meeting = {
     title: string;
     status: 'created' | 'scheduled' | 'active' | 'ended';
     locked: boolean;
+    access_mode: 'open' | 'approval' | 'signed_in';
     max_participants: number;
     host: {
         name: string;
@@ -58,3 +60,55 @@ export type Member = {
 export const meetingQuery = (code: string) => ({ queryKey: ['meeting', code], queryFn: async () => (await api.get<{
         meeting: Meeting;
     }>(`/api/v1/meetings/${encodeURIComponent(code)}`)).data.meeting });
+export type AdminMeeting = {
+    meeting_code: string;
+    title: string;
+    status: string;
+    access_mode: string;
+    locked: boolean;
+    max_participants: number;
+    host: { id: number; name: string; email: string; username: string | null } | null;
+    scheduled_at: string | null;
+    started_at: string | null;
+    ended_at: string | null;
+    expires_at: string;
+    created_at: string;
+    participants_count: number;
+    admissions_count: number;
+    bookings_count: number;
+};
+export type AdminMeetingRecord = {
+    meeting: {
+        meeting_code: string;
+        title: string;
+        status: string;
+        access_mode: string;
+        locked: boolean;
+        max_participants: number;
+        timezone: string;
+        duration_minutes: number;
+        host: { id: number; name: string; email: string; username: string | null } | null;
+        scheduled_at: string | null;
+        started_at: string | null;
+        ended_at: string | null;
+        expires_at: string;
+        created_at: string;
+    };
+    participants: { id: number; display_name: string; role: string; joined_at: string | null; left_at: string | null; removed_at: string | null }[];
+    admissions: { id: number; display_name: string; status: string; created_at: string }[];
+    bookings: { id: number; user: { id: number; name: string; email: string } | null; timezone: string; cancelled_at: string | null; created_at: string }[];
+    events: { id: number; event_type: string; payload: Record<string, unknown>; created_at: string }[];
+};
+export type AdminUser = {
+    id: number;
+    name: string;
+    username: string | null;
+    email: string;
+    status: string;
+    is_admin: boolean;
+    meetings_count: number;
+    created_at: string;
+};
+export const adminMeetingsQuery = () => ({ queryKey: ['admin', 'meetings'], queryFn: async () => (await api.get<{ meetings: AdminMeeting[] }>('/api/v1/admin/meetings')).data.meetings });
+export const adminMeetingRecordsQuery = (code: string) => ({ queryKey: ['admin', 'meeting', code], queryFn: async () => (await api.get<AdminMeetingRecord>(`/api/v1/admin/meetings/${encodeURIComponent(code)}/records`)).data });
+export const adminUsersQuery = () => ({ queryKey: ['admin', 'users'], queryFn: async () => (await api.get<{ users: AdminUser[] }>('/api/v1/admin/users')).data.users });

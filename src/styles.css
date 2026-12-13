@@ -796,7 +796,7 @@ html {
   font-weight:600;
   margin:18px 0 9px
 }
-.modal input {
+.modal input,.modal select {
   display:block;
   width:100%;
   padding:13px 15px;
@@ -805,6 +805,10 @@ html {
   margin-bottom:20px;
   color:#0f172a;
   background:#fff
+}
+.modal select {
+  padding-right:36px;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center
 }
 .dialog-actions {
   display:flex;
@@ -1350,6 +1354,9 @@ html {
   font-size:10px;
   line-height:1.9;
   margin-top:25px
+}
+.prejoin-signin {
+  margin-top:18px
 }
 .prejoin-preview {
   border-radius:12px;
@@ -3196,3 +3203,58 @@ h1 { letter-spacing: -0.032em; }
   .end-long { display: none; }
   .end-short { display: inline; }
 }
+
+/* Admin console */
+.admin-gate {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 0%, #1e293b, #0f172a 60%);
+  padding: 40px 20px;
+}
+.admin-gate > .logo { position: absolute; top: 40px; left: 40px; }
+.admin-card {
+  width: 380px;
+  max-width: 100%;
+  background: #fff;
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, .35);
+  text-align: center;
+}
+.admin-card h2 { font-size: 24px; margin: 18px 0 10px; }
+.admin-card p { font-size: 13px; color: #64748b; margin-bottom: 22px; }
+.admin-card .login-form { text-align: left; margin-bottom: 16px; }
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ecfdf5;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 5px 10px;
+}
+.admin-section { margin-bottom: 34px; }
+.admin-section .section-heading { margin-bottom: 14px; }
+.admin-section .section-heading h2 { display: flex; align-items: center; gap: 8px; }
+.admin-table-wrap { border: 1px solid #e2e8f0; border-radius: 12px; overflow: auto; background: #fff; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.admin-table th {
+  text-align: left;
+  padding: 12px 14px;
+  background: #f8fafc;
+  color: #64748b;
+  font-weight: 600;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+.admin-table td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.admin-table tr:last-child td { border-bottom: none; }
+.admin-table .muted { display: block; font-size: 11px; color: #94a3b8; margin-top: 2px; }
+.admin-meeting-title { font-weight: 600; max-width: 260px; }
+.admin-record-head { margin-bottom: 30px; }
+.admin-record-head h1 { font-size: 28px; margin-bottom: 6px; }
+.admin-record-head > p.muted { font-family: monospace; font-size: 12px; margin-bottom: 14px; }
+.admin-record-meta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 12px; }
