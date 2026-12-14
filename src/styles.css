@@ -3309,3 +3309,25 @@ h1 { letter-spacing: -0.032em; }
   backdrop-filter: blur(14px) saturate(160%);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
 }
+
+/* Sidebar and start card */
+.sidebar-item.active { position: relative; }
+.sidebar-item.active::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 20px;
+  border-radius: 3px;
+  background: var(--brand);
+}
+.start-card {
+  background: linear-gradient(140deg, #3b82f6, #1d4ed8 78%);
+  transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+}
+.start-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 24px 48px -20px rgba(37, 99, 235, .6);
+}
