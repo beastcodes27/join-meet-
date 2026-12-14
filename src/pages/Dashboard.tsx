@@ -28,6 +28,8 @@ export default function Dashboard() {
             }>('/api/v1/meetings', { title: title.trim() || 'A new conversation', access_mode: access })).data.meeting;
         }, onSuccess: m => navigate(`/m/${m.meeting_code}`), onError: e => setError(errorMessage(e)) });
     const recent = meetings.data?.filter(meeting => meeting.status !== 'scheduled');
+    const hour = new Date().getHours();
+    const greeting = hour < 5 ? 'A LATE HELLO' : hour < 12 ? 'GOOD MORNING' : hour < 17 ? 'GOOD AFTERNOON' : hour < 21 ? 'GOOD EVENING' : 'A LATE HELLO';
     if (loading)
         return <PageLoading />;
     if (!user)
@@ -85,7 +87,7 @@ export default function Dashboard() {
             </header>
             <main className="dashboard-content">
                 <div className="dashboard-welcome">
-                    <span className="eyebrow">A GOOD DAY TO CONNECT</span>
+                    <span className="eyebrow">{greeting} · A SPACE TO CONNECT</span>
                     <h1>Hello, {user.name.split(' ')[0]}<span className="blue">.</span></h1>
                     <p>Your space for conversations that move things forward.</p>
                 </div>
