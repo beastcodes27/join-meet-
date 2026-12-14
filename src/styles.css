@@ -3296,3 +3296,16 @@ h1 { letter-spacing: -0.032em; }
 @media (prefers-reduced-motion: reduce) {
   .hero-copy > *, .hero-visual, .hero .status-dot, .floating-note, .audio-bars i { animation: none; }
 }
+
+/* Dashboard surface */
+.dashboard {
+  background: radial-gradient(ellipse at 85% -10%, #eef4ff, transparent 48%), #f8fafc;
+}
+.dashboard-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, .78);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
