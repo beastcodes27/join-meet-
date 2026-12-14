@@ -3331,3 +3331,11 @@ h1 { letter-spacing: -0.032em; }
   transform: translateY(-3px);
   box-shadow: 0 24px 48px -20px rgba(37, 99, 235, .6);
 }
+
+/* Start card decoration */
+.card-decoration { animation: card-breathe 7s ease-in-out infinite; }
+@keyframes card-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+.dashboard-welcome h1 { letter-spacing: -0.03em; }
