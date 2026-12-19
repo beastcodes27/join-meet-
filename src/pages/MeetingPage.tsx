@@ -1,16 +1,17 @@
 import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PreJoin, type LocalUserChoices } from '@livekit/components-react';
 import { ArrowLeft, ShieldCheck, Clock3 } from 'lucide-react';
 import { Logo, PageLoading, ErrorNotice, Spinner } from '../components/ui';
-import { api, csrf, errorMessage, meetingQuery, type Admission, type Meeting } from '../lib/api';
+import { api, csrf, errorMessage, meetingQuery, reopenMeeting, type Admission, type Meeting } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import MeetingRoom from '../components/MeetingRoom';
 import { MeetingBooking } from '../components/MeetingBooking';
 import { NotificationBell } from '../components/NotificationBell';
 import { MeetingConnection } from '../components/MeetingConnection';
 import { type ConnectionIssue } from '../lib/connection';
+import { isMeetingCode } from '../lib/meeting-code';
 import '@livekit/components-styles';
 type Connection = {
     token: string;
@@ -28,7 +29,8 @@ export default function MeetingPage() {
     const [issue, setIssue] = useState<ConnectionIssue>();
     const handleIssue = useCallback((value: ConnectionIssue) => setIssue(value), []);
     const handleMediaError = useCallback((message: string) => setError(message), []);
-    const metadata = useQuery({ ...meetingQuery(code), enabled: /^[a-f0-9]{32}$/.test(code), refetchInterval: 5000, retry: false });
+    const client = useQueryClient();
+    const metadata = useQuery({ ...meetingQuery(code), enabled: isMeetingCode(code), refetchInterval: 5000, retry: false });
     const join = useMutation({ mutationFn: async (values: LocalUserChoices) => { await csrf(); return (await api.post<Connection>(`/api/v1/meetings/${code}/join`, { display_name: values.username.trim() })).data; }, onSuccess: data => { setConnection(data); setIssue(undefined); setWaiting(false); setError(''); }, onError: e => { setWaiting(false); setError(errorMessage(e)); } });
     const admission = useQuery({ queryKey: ['admission', code, choices?.username], queryFn: async () => (await api.post<{
             admission: Admission;
@@ -59,6 +61,8 @@ export default function MeetingPage() {
         }
     }
     const meeting = metadata.data ?? connection?.meeting;
+    const closedForGood = !!metadata.data && (metadata.data.status === 'ended' || new Date(metadata.data.expires_at) < new Date());
+    const reopen = useMutation({ mutationFn: () => reopenMeeting(code), onSuccess: m => { client.setQueryData(['meeting', code], m); setClosed(''); setConnection(undefined); setIssue(undefined); setWaiting(false); setError(''); }, onError: e => setError(errorMessage(e)) });
     // Admission polling stops after approval; joining remains an explicit action to avoid duplicate token requests.
     if (endMessage)
         return <main className="meeting-exit">
@@ -66,10 +70,12 @@ export default function MeetingPage() {
         <h1>
             {endMessage}
         </h1>
-        <p>Thanks for being part of the conversation.</p>
-        <Link className="button" to={user ? '/dashboard' : '/'}>Return {user ? 'to dashboard' : 'home'}</Link>
+        <p>{metadata.data?.is_host && closedForGood ? 'You can reopen it with the same link. Everyone will need to be admitted again.' : 'Thanks for being part of the conversation.'}</p>
+        {error && <ErrorNotice>{error}</ErrorNotice>}
+        {metadata.data?.is_host && closedForGood && <button className="button" disabled={reopen.isPending} onClick={() => reopen.mutate()}>{reopen.isPending ? 'Reopening…' : 'Reopen meeting'}</button>}
+        <Link className={metadata.data?.is_host && closedForGood ? 'text-link' : 'button'} to={user ? '/dashboard' : '/'}>Return {user ? 'to dashboard' : 'home'}</Link>
     </main>;
-    if (!/^[a-f0-9]{32}$/.test(code) || (metadata.isError && !meeting))
+    if (!isMeetingCode(code) || (metadata.isError && !meeting))
         return <main className="meeting-exit">
         <Logo />
         <h1>We couldn’t open that meeting.</h1>

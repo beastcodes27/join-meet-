@@ -57,6 +57,11 @@ export type Member = {
     left_at: string | null;
     removed_at: string | null;
 };
+/** Host-only: brings an ended or expired meeting back under the same code. */
+export async function reopenMeeting(code: string): Promise<Meeting> {
+    await csrf();
+    return (await api.post<{ meeting: Meeting }>(`/api/v1/meetings/${encodeURIComponent(code)}/reopen`)).data.meeting;
+}
 export const meetingQuery = (code: string) => ({ queryKey: ['meeting', code], queryFn: async () => (await api.get<{
         meeting: Meeting;
     }>(`/api/v1/meetings/${encodeURIComponent(code)}`)).data.meeting });

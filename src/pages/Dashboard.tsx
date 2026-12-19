@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Video, Plus, ArrowUpRight, Clock3, LogOut, LayoutDashboard, ShieldCheck, Copy, ArrowRight, CalendarPlus } from 'lucide-react';
+import { Video, Plus, ArrowUpRight, RotateCcw, Clock3, LogOut, LayoutDashboard, ShieldCheck, Copy, ArrowRight, CalendarPlus } from 'lucide-react';
 import { Logo, PageLoading, ErrorNotice, Modal, Spinner, useToast } from '../components/ui';
 import { JoinForm } from '../components/JoinForm';
 import { ScheduleMeeting } from '../components/ScheduleMeeting';
 import { UpcomingMeetings } from '../components/UpcomingMeetings';
 import { NotificationBell } from '../components/NotificationBell';
 import { useAuth } from '../lib/auth';
-import { api, csrf, errorMessage, type Meeting } from '../lib/api';
+import { api, csrf, errorMessage, reopenMeeting, type Meeting } from '../lib/api';
 export default function Dashboard() {
     const { user, loading, logout } = useAuth();
     const navigate = useNavigate();
@@ -27,6 +27,7 @@ export default function Dashboard() {
                 meeting: Meeting;
             }>('/api/v1/meetings', { title: title.trim() || 'A new conversation', access_mode: access })).data.meeting;
         }, onSuccess: m => navigate(`/m/${m.meeting_code}`), onError: e => setError(errorMessage(e)) });
+    const reopen = useMutation({ mutationFn: reopenMeeting, onSuccess: m => navigate(`/m/${m.meeting_code}`), onError: e => toast(errorMessage(e)) });
     const recent = meetings.data?.filter(meeting => meeting.status !== 'scheduled');
     const hour = new Date().getHours();
     const greeting = hour < 5 ? 'A LATE HELLO' : hour < 12 ? 'GOOD MORNING' : hour < 17 ? 'GOOD AFTERNOON' : hour < 21 ? 'GOOD EVENING' : 'A LATE HELLO';
@@ -144,7 +145,7 @@ export default function Dashboard() {
                             <button className="icon-button" aria-label={`Copy link for ${m.title}`} onClick={() => copy(m.share_url)}>
                                 <Copy size={17}/>
                             </button>
-                            {m.status !== 'ended' && new Date(m.expires_at) > new Date() ? <Link className="button secondary small" to={`/m/${m.meeting_code}`}>Open <ArrowUpRight size={15}/></Link> : <span className="muted">Closed</span>}
+                            {m.status !== 'ended' && new Date(m.expires_at) > new Date() ? <Link className="button secondary small" to={`/m/${m.meeting_code}`}>Open <ArrowUpRight size={15}/></Link> : <button className="button secondary small" disabled={reopen.isPending} onClick={() => reopen.mutate(m.meeting_code)} aria-label={`Reopen ${m.title}`}>{reopen.isPending && reopen.variables === m.meeting_code ? 'Reopening…' : <>Reopen <RotateCcw size={15}/></>}</button>}
                         </article>)}
                     </div> : <div className="empty-state">
                         <span className="feature-icon">
