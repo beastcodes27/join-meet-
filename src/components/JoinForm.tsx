@@ -10,7 +10,7 @@ export function JoinForm() {
         e.preventDefault();
         const code = parseMeetingCode(value);
         if (!code) {
-            setError('Enter a valid meeting link or the 32-character meeting code.');
+            setError('Enter a valid meeting link or the 7-character meeting code.');
             return;
         }
         navigate(`/m/${code}`);

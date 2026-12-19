@@ -1,3 +1,4 @@
+import { isMeetingCode } from './meeting-code.ts';
 /** Interpret datetime-local in the browser's explicitly displayed local timezone. */
 export function scheduleInstant(local: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(local)) return null;
@@ -14,5 +15,5 @@ export function meetingTime(instant: string, timezone?: string): string {
   catch { return date.toLocaleString(); }
 }
 export function loginReturn(path: string | null): string {
-  return path && /^\/m\/[a-f0-9]{32}$/.test(path) ? path : '/dashboard';
+  return path && path.startsWith('/m/') && isMeetingCode(path.slice(3)) ? path : '/dashboard';
 }

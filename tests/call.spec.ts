@@ -12,7 +12,7 @@ test('host and guest connect, exchange chat, and retain a draft across panel tog
     await host.getByRole('button', { name: 'Start a meeting', exact: true }).click();
     await host.getByLabel('Meeting name').fill('Chat acceptance check');
     await host.getByRole('button', { name: 'Create meeting', exact: true }).click();
-    await expect(host).toHaveURL(/\/m\/[a-f0-9]{32}$/);
+    await expect(host).toHaveURL(/\/m\/[a-hjkmnp-z2-9]{7}$/);
     const link = host.url();
     await host.getByRole('button', { name: 'Enter meeting', exact: true }).click();
     await expect(host.locator('.room-title p')).toHaveText(/^\s*connected\s*·/, { timeout: 35000 });

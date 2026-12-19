@@ -21,6 +21,7 @@ test('invalid calendar dates and partial input cannot become a different meeting
 });
 test('booking login can only return to a canonical local meeting route', () => {
   const path = '/m/' + 'a'.repeat(32);
+  assert.equal(loginReturn('/m/k7m2xpq'), '/m/k7m2xpq');
   assert.equal(loginReturn(path), path);
   for (const path of [null, 'https://untrusted.example', '//untrusted.example', '/m/invalid', '/dashboard?redirect=evil']) assert.equal(loginReturn(path), '/dashboard');
 });
