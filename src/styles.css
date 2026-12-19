@@ -1419,13 +1419,13 @@ html {
 }
 .meeting-shell {
   height:100dvh!important;
-  background:#0b1120!important;
+  background:#000!important;
   display:flex!important;
   flex-direction:column;
   color:#e2e8f0;
-  --lk-bg:#0f172a;
-  --lk-bg2:#1e293b;
-  --lk-border-color:#334155;
+  --lk-bg:#000;
+  --lk-bg2:#0a0a0a;
+  --lk-border-color:#1a1a1a;
   --lk-accent-bg:#B4D658
 }
 .room-header {
@@ -1435,7 +1435,7 @@ html {
   justify-content:space-between;
   align-items:center;
   padding:0 26px;
-  border-bottom:1px solid #1e293b;
+  border-bottom:1px solid #1a1a1a;
   gap:20px
 }
 .room-title {
@@ -1486,7 +1486,7 @@ html {
   border-radius:8px
 }
 .room-button:hover,.room-button.selected {
-  background:#1e293b;
+  background:#1a1a1a;
   color:#fff
 }
 .room-body {
@@ -1507,7 +1507,7 @@ html {
 .video-grid .lk-participant-tile {
   border:2px solid transparent;
   border-radius:13px;
-  background:#172238
+  background:#000
 }
 .video-grid .lk-participant-tile[data-lk-speaking=true] {
   border-color:#B4D658
@@ -1522,7 +1522,7 @@ html {
   color:#0f172a;
   display:flex;
   flex-direction:column;
-  border-left:1px solid #1e293b
+  border-left:1px solid #1a1a1a
 }
 .room-panel>.section-heading {
   padding:20px;
@@ -1574,8 +1574,8 @@ html {
   align-items:center;
   justify-content:space-between;
   gap:14px;
-  border-top:1px solid #1e293b;
-  background:#0f172a;
+  border-top:1px solid #1a1a1a;
+  background:#000;
   flex-shrink:0
 }
 .toolbar-meta>span {
@@ -1606,8 +1606,8 @@ html {
   gap:8px;
   border-radius:8px;
   padding:13px 12px;
-  background:#1e293b;
-  border:1px solid #334155;
+  background:#1a1a1a;
+  border:1px solid #2a2a2a;
   font-size:11px;
   min-height:46px
 }
@@ -2691,17 +2691,17 @@ input:focus, textarea:focus, select:focus {
 
 /* In-room surfaces. */
 .room-header {
-  background: linear-gradient(180deg, #0d1526, #0b1120);
-  box-shadow: 0 1px 0 #1e293b;
+  background: #000;
+  box-shadow: 0 1px 0 #1a1a1a;
 }
 .video-stage {
-  background: radial-gradient(circle at 50% 0%, rgba(180, 214, 88, .09), transparent 62%);
+  background: #000;
 }
 .video-grid .lk-participant-tile { box-shadow: 0 10px 28px -18px rgba(0, 0, 0, .8); }
 .room-panel { box-shadow: -24px 0 60px -38px rgba(0, 0, 0, .55); }
 .room-button.selected { box-shadow: inset 0 0 0 1px rgba(180, 214, 88, .28); }
 .room-toolbar {
-  background: linear-gradient(180deg, #0e1729, #0b1120);
+  background: #000;
   box-shadow: 0 -10px 30px -22px rgba(0, 0, 0, .9);
 }
 .leave-button {
@@ -3105,8 +3105,8 @@ h1 { letter-spacing: -0.032em; }
   .primary-controls .lk-button svg,
   .primary-controls .room-button svg { width: 20px; height: 20px; }
   .primary-controls .lk-button[data-lk-source="screen_share"][data-lk-enabled="false"] {
-    background: #1e293b;
-    border-color: #334155;
+    background: #1a1a1a;
+    border-color: #2a2a2a;
     color: #cbd5e1;
   }
   .device-control {
@@ -3133,7 +3133,7 @@ h1 { letter-spacing: -0.032em; }
     padding: 0;
     border: 1px solid #475569;
     border-radius: 50%;
-    background: #0b1120;
+    background: #000;
     color: #cbd5e1;
     display: inline-flex;
     align-items: center;
