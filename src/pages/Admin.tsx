@@ -1,17 +1,14 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { LogOut, ShieldCheck, Users, Video, Eye } from 'lucide-react';
-import { Logo, PageLoading, Spinner, ErrorNotice } from '../components/ui';
+import { Logo, PageLoading, ErrorNotice } from '../components/ui';
+import GoogleSignIn from '../components/GoogleSignIn';
 import { useAuth } from '../lib/auth';
-import { adminMeetingsQuery, adminUsersQuery, errorMessage, type AdminMeeting } from '../lib/api';
+import { adminMeetingsQuery, adminUsersQuery, type AdminMeeting } from '../lib/api';
 export default function Admin() {
-    const { user, loading, login, logout } = useAuth();
+    const { user, loading, logout } = useAuth();
     const navigate = useNavigate();
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [busy, setBusy] = useState(false);
-    const [error, setError] = useState('');
     const [tab, setTab] = useState<'meetings' | 'users'>('meetings');
     const meetings = useQuery(adminMeetingsQuery());
     const users = useQuery(adminUsersQuery());
@@ -25,34 +22,8 @@ export default function Admin() {
                     <ShieldCheck />
                 </span>
                 <h2>Administrator sign in</h2>
-                <p>Use your administrator account to supervise meetings and records.</p>
-                <form className="login-form" onSubmit={async (e: FormEvent) => {
-                    e.preventDefault();
-                    setBusy(true);
-                    setError('');
-                    try {
-                        await login(email.trim().toLowerCase(), password);
-                    }
-                    catch (err) {
-                        setError(errorMessage(err));
-                    }
-                    finally {
-                        setBusy(false);
-                    }
-                }}>
-                    <div className="login-field">
-                        <label htmlFor="admin-email">Email</label>
-                        <input id="admin-email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="admin@example.com" required/>
-                    </div>
-                    <div className="login-field">
-                        <label htmlFor="admin-password">Password</label>
-                        <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" required/>
-                    </div>
-                    {error && <ErrorNotice>
-                        {error}
-                    </ErrorNotice>}
-                    <button className="button" type="submit" disabled={busy}>{busy ? <Spinner /> : null} {busy ? 'Signing in…' : 'Sign in'}</button>
-                </form>
+                <p>Sign in with the Google account that has administrator access to supervise meetings and records.</p>
+                <GoogleSignIn oneTap={false}/>
                 <Link className="text-link" to="/">Return to site</Link>
             </div>
         </main>;

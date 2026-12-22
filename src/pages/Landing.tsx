@@ -1,10 +1,25 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Video, ShieldCheck, MonitorUp, MessageSquare, Globe2, Check, Mic, Phone, Users, Sparkles, LockKeyhole } from 'lucide-react';
 import { Logo, Footer } from '../components/ui';
 import { JoinForm } from '../components/JoinForm';
 import { useAuth } from '../lib/auth';
+import { googleConfigured, promptOneTap } from '../lib/google';
 export default function Landing() {
-    const { user } = useAuth();
+    const { user, loading, signInWithGoogle } = useAuth();
+    // Signed-out visitors with a Google session get One Tap, as on Google Meet. Errors are left to the sign-in page.
+    useEffect(() => {
+        if (loading || user || !googleConfigured) return;
+        let cancel: (() => void) | undefined;
+        let active = true;
+        promptOneTap(credential => { void signInWithGoogle(credential).catch(() => { }); })
+            .then(stop => { if (active) cancel = stop; else stop(); })
+            .catch(() => { });
+        return () => {
+            active = false;
+            cancel?.();
+        };
+    }, [loading, user, signInWithGoogle]);
     return <>
         <nav className="nav wrap">
             <Logo />

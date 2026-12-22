@@ -1,13 +1,13 @@
-import { createContext, useContext, useEffect, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, csrf, type User } from './api';
+import { forgetGoogleSelection } from './google';
 const AuthContext = createContext<{
     user: User | null;
     loading: boolean;
-    login: (email: string, password: string) => Promise<void>;
-    register: (username: string, email: string, password: string) => Promise<void>;
+    signInWithGoogle: (credential: string) => Promise<void>;
     logout: () => Promise<void>;
-}>({ user: null, loading: true, login: async () => { }, register: async () => { }, logout: async () => { } });
+}>({ user: null, loading: true, signInWithGoogle: async () => { }, logout: async () => { } });
 export function AuthProvider({ children }: {
     children: ReactNode;
 }) {
@@ -39,19 +39,14 @@ export function AuthProvider({ children }: {
                 throw e;
             }
         }, retry: false, staleTime: 60000 });
-    async function authenticate(path: string, payload: Record<string, string>) {
+    /** Exchanges a Google Identity Services credential for a session. */
+    const signInWithGoogle = useCallback(async (credential: string) => {
         await csrf();
         const { data } = await api.post<{
             user: User;
-        }>(path, payload);
+        }>('/api/v1/auth/google', { credential });
         client.setQueryData(['session'], data.user);
-    }
-    async function login(email: string, password: string) {
-        await authenticate('/api/v1/auth/login', { email, password });
-    }
-    async function register(username: string, email: string, password: string) {
-        await authenticate('/api/v1/auth/register', { username, email, password });
-    }
+    }, [client]);
     async function logout() {
         await csrf();
         try {
@@ -65,10 +60,11 @@ export function AuthProvider({ children }: {
             }).response?.status !== 401)
                 throw error;
         }
+        forgetGoogleSelection();
         client.removeQueries({ predicate: query => query.queryKey[0] !== 'session' });
         client.setQueryData(['session'], null);
     }
-    return <AuthContext.Provider value={{ user: session.data ?? null, loading: session.isPending, login, register, logout }}>
+    return <AuthContext.Provider value={{ user: session.data ?? null, loading: session.isPending, signInWithGoogle, logout }}>
         {children}
     </AuthContext.Provider>;
 }
