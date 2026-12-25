@@ -3525,3 +3525,27 @@ h1 { letter-spacing: -0.032em; }
 @media (prefers-reduced-motion: reduce) {
   .live-dot { animation: none; }
 }
+
+/* Presenter full screen */
+.stage-fullscreen-button {
+  position: absolute; top: 12px; right: 12px; z-index: 5;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 11px; border-radius: 9px;
+  font-size: 12px; font-weight: 600; color: #fff;
+  background: rgba(15, 23, 42, .62);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  opacity: 0; transition: opacity .2s var(--ease), background .2s var(--ease);
+}
+.stage-main:hover .stage-fullscreen-button,
+.stage-fullscreen-button:focus-visible,
+.stage-main.is-fullscreen .stage-fullscreen-button { opacity: 1; }
+.stage-fullscreen-button:hover { background: rgba(15, 23, 42, .85); }
+.stage-main.is-fullscreen { border: 0; border-radius: 0; background: #000; }
+.stage-main.is-fullscreen .lk-participant-media-video { background: #000; }
+.stage-main:fullscreen { width: 100vw; height: 100vh; }
+.stage-main.stage-overlay { position: fixed; inset: 0; z-index: 1000; width: 100vw; height: 100dvh; }
+/* Touch screens have no hover: keep the button visible. */
+@media (hover: none) {
+  .stage-fullscreen-button { opacity: 1; }
+  .stage-fullscreen-button span { display: none; }
+}

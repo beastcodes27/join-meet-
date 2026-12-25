@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { GridLayout, ParticipantTile, RoomAudioRenderer, StartAudio, TrackToggle, MediaDeviceMenu, useConnectionState, useIsSpeaking, useParticipants, useRoomContext, useTrackRefContext, useTracks } from '@livekit/components-react';
 import { ConnectionState, Track, type Participant } from 'livekit-client';
 import { useQuery } from '@tanstack/react-query';
-import { Video, MonitorUp, Users, MessageSquare, Copy, Info, Phone, LockKeyhole, X, Check, Ban, LogOut } from 'lucide-react';
+import { Video, MonitorUp, Maximize2, Minimize2, Users, MessageSquare, Copy, Info, Phone, LockKeyhole, X, Check, Ban, LogOut } from 'lucide-react';
 import { api, csrf, errorMessage, type Admission, type Meeting, type Member } from '../lib/api';
 import { Modal, ErrorNotice, useToast } from './ui';
 import { MeetingChat } from './MeetingChat';
@@ -116,12 +116,12 @@ export default function MeetingRoom({ meeting, code, error, onLeave }: {
         <div className="room-body">
             <div className="video-stage">
                 {mainShare ? <div className="stage-spotlight">
-                    <div className="stage-main">
+                    <PresenterStage presenter={mainShare.participant}>
                         <div className="tile-wrap">
                             <ParticipantTile trackRef={mainShare}/>
                             <SpeakingBadge participant={mainShare.participant}/>
                         </div>
-                    </div>
+                    </PresenterStage>
                     <div className="stage-strip" aria-label="Participants">
                         {stripTracks.map((track, index) => <div className="tile-wrap" key={`${track.participant.identity}-${track.source}-${index}`}>
                             <ParticipantTile trackRef={track}/>
@@ -281,6 +281,74 @@ export default function MeetingRoom({ meeting, code, error, onLeave }: {
             </ErrorNotice>}
         </Modal>}
     </>;
+}
+/**
+ * The presenter's screen, with a full-screen toggle (button, double-click, Esc to leave).
+ * Browsers without element full screen (iPhone Safari) get a fixed overlay that fills the window.
+ */
+function PresenterStage({ presenter, children }: { presenter: Participant; children: ReactNode }) {
+    const stage = useRef<HTMLDivElement>(null);
+    const [native, setNative] = useState(false);
+    const [overlay, setOverlay] = useState(false);
+    const full = native || overlay;
+    const name = presenter.name || presenter.identity;
+
+    useEffect(() => {
+        const sync = () => setNative(fullscreenElement() === stage.current && stage.current !== null);
+        document.addEventListener('fullscreenchange', sync);
+        document.addEventListener('webkitfullscreenchange', sync);
+        return () => {
+            document.removeEventListener('fullscreenchange', sync);
+            document.removeEventListener('webkitfullscreenchange', sync);
+        };
+    }, []);
+
+    useEffect(() => {
+        if (!overlay) return;
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOverlay(false); };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [overlay]);
+
+    // Leaving the room view (presenter stops sharing) must not strand the page in full screen.
+    useEffect(() => () => { if (fullscreenElement()) void exitFullscreen(); }, []);
+
+    const toggle = useCallback(async () => {
+        const el = stage.current;
+        if (!el) return;
+        if (overlay) return setOverlay(false);
+        if (native) return void exitFullscreen();
+        try {
+            await requestFullscreen(el);
+        }
+        catch {
+            setOverlay(true);
+        }
+    }, [native, overlay]);
+
+    return <div ref={stage} className={`stage-main ${full ? 'is-fullscreen' : ''} ${overlay ? 'stage-overlay' : ''}`} onDoubleClick={() => void toggle()}>
+        {children}
+        <button type="button" className="stage-fullscreen-button" onClick={() => void toggle()} onDoubleClick={e => e.stopPropagation()} aria-label={full ? 'Exit full screen' : `Show ${name}'s screen full screen`} title={full ? 'Exit full screen (Esc)' : 'Full screen'}>
+            {full ? <Minimize2 size={18}/> : <Maximize2 size={18}/>}
+            <span>{full ? 'Exit full screen' : 'Full screen'}</span>
+        </button>
+    </div>;
+}
+type WebkitDocument = Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => Promise<void> };
+type WebkitElement = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
+function fullscreenElement() {
+    const doc = document as WebkitDocument;
+    return doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+}
+async function requestFullscreen(el: WebkitElement) {
+    if (el.requestFullscreen) return el.requestFullscreen();
+    if (el.webkitRequestFullscreen) return el.webkitRequestFullscreen();
+    throw new Error('Full screen is not supported');
+}
+async function exitFullscreen() {
+    const doc = document as WebkitDocument;
+    if (doc.exitFullscreen) return doc.exitFullscreen();
+    return doc.webkitExitFullscreen?.();
 }
 function ArrowIcon() { return <MonitorUp size={15}/>; }
 function SpeakingBadge({ participant }: {
